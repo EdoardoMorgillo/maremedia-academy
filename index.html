@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Academy 🚀</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME VARIABLES ===== */
+:root {
+  --neon:#ff2d78; --purple:#8b5cf6; --pink:#ec4899;
+  --glow-pink:rgba(255,45,120,0.4); --glow-purple:rgba(139,92,246,0.4);
+}
+[data-theme="dark"] {
+  --bg:#0a0010; --bg2:#12001f; --surface:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.08); --text:#fff; --text2:rgba(255,255,255,0.5);
+  --text3:rgba(255,255,255,0.25); --card-bg:rgba(139,92,246,0.08);
+  --card-border:rgba(139,92,246,0.2); --input-bg:rgba(255,255,255,0.07);
+}
+[data-theme="light"] {
+  --bg:#f0eeff; --bg2:#e8e0ff; --surface:rgba(255,255,255,0.8);
+  --border:rgba(139,92,246,0.2); --text:#1a0030; --text2:rgba(26,0,48,0.6);
+  --text3:rgba(26,0,48,0.35); --card-bg:rgba(139,92,246,0.06);
+  --card-border:rgba(139,92,246,0.25); --input-bg:rgba(255,255,255,0.9);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; transition:background .4s, color .4s; }
+
+/* BG */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite}
+[data-theme="dark"] .orb{opacity:.25} [data-theme="light"] .orb{opacity:.12}
+.orb-1{width:500px;height:500px;background:var(--purple);top:-150px;left:-150px}
+.orb-2{width:400px;height:400px;background:var(--neon);bottom:-100px;right:-100px;animation-delay:-3s}
+.orb-3{width:300px;height:300px;background:var(--pink);top:40%;left:50%;animation-delay:-5s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-30px) scale(1.05)}66%{transform:translate(-20px,20px) scale(.95)}}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.particle{position:absolute;width:3px;height:3px;border-radius:50%;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+.view{display:none}.view.active{display:block}
+.container{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 20px 60px}
+
+/* ANIMATIONS */
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 30px var(--glow-pink),0 0 60px var(--glow-purple)}50%{box-shadow:0 0 50px var(--glow-pink),0 0 100px var(--glow-purple)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+@keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.04);box-shadow:0 0 30px rgba(52,211,153,.5)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes scoreReveal{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardEntrance{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes glowPulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* LOADING */
+#loading-screen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.loading-ring{width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--neon);animation:spin .8s linear infinite}
+.loading-text{font-size:14px;color:var(--text3);letter-spacing:1px}
+
+/* ROCKET TRANSITION */
+#rocket-transition{position:fixed;inset:0;z-index:900;pointer-events:none;display:none;overflow:hidden}
+#rocket-transition.active{display:block}
+.rocket-overlay{position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .4s ease}
+.rocket-overlay.show{opacity:1}
+.rocket-wrapper{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:none}
+.rocket-wrapper.launch{animation:rocket-launch 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes rocket-launch{0%{transform:translate(-50%,-50%) scale(1);opacity:1}15%{transform:translate(-50%,-60%) scale(1.15);opacity:1}100%{transform:translate(-50%,-200vh) scale(.6);opacity:0}}
+.rocket-circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;box-shadow:0 0 40px var(--glow-pink),0 0 80px var(--glow-purple);animation:rocket-pulse .4s ease-in-out infinite}
+@keyframes rocket-pulse{0%,100%{box-shadow:0 0 40px var(--glow-pink),0 0 80px var(--glow-purple)}50%{box-shadow:0 0 70px var(--glow-pink),0 0 130px var(--glow-purple)}}
+.rocket-circle::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--purple),var(--pink));z-index:-1;animation:spin 2s linear infinite}
+.rocket-circle::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:var(--bg);z-index:-1}
+.smoke-container{position:absolute;top:50%;left:50%;transform:translate(-50%,45px);width:0;height:0;pointer-events:none}
+.smoke-puff{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.25),rgba(139,92,246,.15),transparent);transform:translate(-50%,-50%);opacity:0;animation:smoke-grow linear forwards}
+@keyframes smoke-grow{0%{transform:translate(-50%,-50%) scale(0);opacity:.8}40%{opacity:.5}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.rocket-success-text{margin-top:28px;font-family:'Syne',sans-serif;font-size:22px;font-weight:900;background:linear-gradient(135deg,#fff,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .35s ease;text-align:center;white-space:nowrap}
+.rocket-success-text.show{opacity:1;transform:translateY(0)}
+.smoke-fill{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(139,92,246,.5) 0%,rgba(255,45,120,.3) 40%,rgba(10,0,16,0) 70%);opacity:0;transform:scale(0);transition:none}
+.smoke-fill.explode{animation:smoke-fill-explode .7s cubic-bezier(.2,0,.4,1) forwards}
+@keyframes smoke-fill-explode{0%{opacity:0;transform:scale(0)}40%{opacity:.9;transform:scale(1.5)}100%{opacity:0;transform:scale(3)}}
+#login-screen.fading{animation:login-fadeout .5s ease forwards;pointer-events:none}
+@keyframes login-fadeout{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1}
+.login-logo{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 24px;position:relative;animation:pulse-ring 2s ease-in-out infinite,slideDown .8s both;box-shadow:0 0 30px var(--glow-pink),0 0 60px var(--glow-purple)}
+.login-logo::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--purple),var(--pink));z-index:-1;animation:spin 4s linear infinite}
+.login-logo::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:var(--bg);z-index:-1}
+.login-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:900;text-align:center;background:linear-gradient(135deg,var(--text) 0%,var(--pink) 50%,var(--purple) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;animation:slideDown .8s .1s both}
+.login-sub{font-size:14px;color:var(--text2);text-align:center;margin-bottom:40px;animation:slideDown .8s .2s both}
+.login-form{width:100%;max-width:360px;animation:fadeUp .8s .3s both}
+.login-field{margin-bottom:14px}
+.login-label{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:6px}
+.login-input{width:100%;padding:14px 16px;background:var(--input-bg);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .3s,background .4s}
+.login-input:focus{border-color:rgba(139,92,246,.6)}
+.login-input::placeholder{color:var(--text3)}
+.login-btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-top:4px;position:relative;overflow:hidden}
+.login-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--neon),var(--pink));opacity:0;transition:opacity .3s}
+.login-btn:hover::before{opacity:1}
+.login-btn:hover{box-shadow:0 10px 30px var(--glow-pink);transform:translateY(-2px)}
+.login-btn span{position:relative;z-index:1}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.login-error{font-size:13px;color:var(--neon);text-align:center;margin-top:12px;opacity:0;transition:opacity .3s;min-height:20px}
+.login-error.show{opacity:1}
+.login-admin-hint{text-align:center;margin-top:28px;font-size:12px;color:var(--text3);cursor:pointer;transition:color .3s}
+.login-admin-hint:hover{color:var(--text2)}
+
+/* THEME TOGGLE */
+.theme-toggle{position:fixed;top:16px;right:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;transition:all .3s}
+.theme-toggle:hover{border-color:rgba(139,92,246,.5);transform:scale(1.1)}
+/* Mobile: card wrapper trasparente */
+.login-form-card{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Desktop: admin main content occupa tutto lo spazio */
+.admin-desktop-layout{display:block}
+.admin-main-content{width:100%}
+
+/* MAIN SCREEN */
+header{text-align:center;padding:40px 0 24px;animation:slideDown .8s both}
+.logo-ring{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;position:relative;animation:pulse-ring 2s ease-in-out infinite;box-shadow:0 0 30px var(--glow-pink),0 0 60px var(--glow-purple)}
+.logo-ring::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(135deg,var(--neon),var(--purple),var(--pink));z-index:-1;animation:spin 4s linear infinite}
+.logo-ring::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:var(--bg);z-index:-1}
+h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;line-height:1.1;background:linear-gradient(135deg,var(--text) 0%,var(--pink) 50%,var(--purple) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{font-size:13px;color:var(--text2);margin-top:6px}
+.creator-bar{display:flex;align-items:center;justify-content:space-between;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);border-radius:16px;padding:12px 16px;margin:0 0 24px;animation:fadeUp .6s .1s both}
+.creator-info{display:flex;align-items:center;gap:10px}
+.creator-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:'Syne',sans-serif;color:#fff}
+.creator-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.creator-role{font-size:11px;color:var(--text3);letter-spacing:.5px}
+.logout-btn{font-size:12px;color:var(--text3);cursor:pointer;padding:6px 10px;border-radius:8px;transition:all .3s;border:1px solid var(--border)}
+.logout-btn:hover{color:var(--text2);border-color:rgba(255,255,255,.2)}
+
+/* PROGRESS */
+.progress-section{margin:0 0 8px;animation:fadeUp .8s .2s both}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.progress-bar-wrap{height:6px;background:var(--surface);border-radius:99px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--neon));border-radius:99px;position:relative;transition:width 1s cubic-bezier(.16,1,.3,1)}
+.progress-bar-fill::after{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:12px;height:12px;background:var(--neon);border-radius:50%;box-shadow:0 0 10px var(--neon)}
+/* Motivational banner */
+.motivational-banner{margin:12px 0 20px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(255,45,120,.1));border:1px solid rgba(139,92,246,.2);font-size:13px;color:var(--text2);text-align:center;animation:fadeUp .8s .3s both;line-height:1.5}
+.motivational-banner strong{color:var(--pink)}
+
+/* LEVEL CARDS */
+.levels{display:flex;flex-direction:column;gap:16px}
+.level-card{border-radius:24px;overflow:hidden;position:relative;cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+/* Staggered entrance animation via JS class */
+.level-card.entering{animation:cardEntrance .5s cubic-bezier(.16,1,.3,1) both}
+.level-card:hover:not(.locked){transform:translateY(-5px) scale(1.015);box-shadow:0 20px 50px rgba(139,92,246,.2)}
+.level-card:active:not(.locked){transform:scale(.98)}
+.level-card.unlocked .card-inner{background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(255,45,120,.1));border:1px solid rgba(139,92,246,.3)}
+[data-theme="light"] .level-card.unlocked .card-inner{background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(255,45,120,.05));border:1px solid rgba(139,92,246,.3)}
+.level-card.locked .card-inner{background:var(--surface);border:1px solid var(--border);cursor:default;opacity:.7}
+.card-inner{padding:24px;position:relative;backdrop-filter:blur(10px)}
+/* Shimmer top bar on unlocked cards */
+.level-card.unlocked::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--neon),var(--pink),var(--purple));background-size:200% auto;z-index:2;animation:shimmer 3s linear infinite}
+.card-header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.level-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;transition:transform .3s}
+.level-card:hover .level-icon{transform:scale(1.1) rotate(-5deg)}
+.unlocked .level-icon{background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(255,45,120,.3));box-shadow:0 0 20px var(--glow-purple)}
+.locked .level-icon{background:var(--surface)}
+.level-meta{flex:1;min-width:0;overflow:hidden}
+.level-badge{font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.unlocked .level-badge{color:var(--pink)}.locked .level-badge{color:var(--text3)}
+.level-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.locked .level-title{color:var(--text3)}
+.lock-icon{font-size:20px;opacity:.3}
+.check-icon{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;box-shadow:0 0 15px var(--glow-pink);color:#fff}
+.arrow-icon{width:28px;height:28px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:transform .3s,background .3s}
+.level-card:hover .arrow-icon{transform:translateX(4px);background:rgba(139,92,246,.2)}
+.level-description{font-size:13px;line-height:1.6;margin-bottom:10px}
+.unlocked .level-description{color:var(--text2)}.locked .level-description{color:var(--text3)}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.topic-tag{font-size:11px;padding:4px 10px;border-radius:99px;font-weight:500}
+.unlocked .topic-tag{background:rgba(139,92,246,.2);color:rgba(200,180,255,.9);border:1px solid rgba(139,92,246,.3)}
+.locked .topic-tag{background:var(--surface);color:var(--text3);border:1px solid var(--border)}
+.read-time{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);margin-top:8px;padding:3px 8px;background:var(--surface);border-radius:99px;border:1px solid var(--border)}
+.unlock-btn{margin-top:14px;width:100%;padding:14px;border:none;border-radius:14px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.5px;cursor:pointer;position:relative;overflow:hidden;transition:all .3s;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff}
+.unlock-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--neon),var(--pink));opacity:0;transition:opacity .3s}
+.unlock-btn:hover::before{opacity:1}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px var(--glow-pink)}
+.unlock-btn span{position:relative;z-index:1}
+.locked-msg{margin-top:12px;text-align:center;font-size:12px;color:var(--text3)}
+.quiz-done-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34d399;margin-top:8px}
+/* Video indicator on card */
+.has-video-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.2);color:var(--neon);margin-top:4px;margin-left:4px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--card-border);border-radius:32px 32px 0 0;padding:32px 24px 48px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .5s cubic-bezier(.16,1,.3,1);position:relative;max-height:92vh;overflow-y:auto}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--neon),var(--pink))}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--surface);border-radius:99px;margin:0 auto 28px}
+.modal-emoji{font-size:48px;margin-bottom:16px;display:block;text-align:center;animation:bounce 1.5s ease-in-out infinite}
+.modal h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;text-align:center;margin-bottom:8px;background:linear-gradient(135deg,var(--text),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-level-tag{text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--purple);margin-bottom:8px;font-weight:500}
+.modal-read-time{text-align:center;font-size:12px;color:var(--text3);margin-bottom:24px}
+.modal-section{margin-bottom:24px}
+.modal-section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--pink);margin-bottom:10px}
+.modal-text{font-size:14px;line-height:1.8;color:var(--text2)}
+.info-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:16px;margin-bottom:12px;transition:border-color .3s,transform .2s}
+.info-card:hover{border-color:rgba(139,92,246,.5);transform:translateX(2px)}
+.info-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.info-card-text{font-size:13px;color:var(--text2);line-height:1.6;white-space:pre-wrap}
+/* VIDEO EMBED in modal */
+.video-container{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px;margin-bottom:20px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.video-container iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none;border-radius:16px}
+.video-section-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#ff2d78;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.modal-close{margin-top:24px;width:100%;padding:16px;border:1px solid var(--border);border-radius:14px;background:transparent;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .3s}
+.modal-close:hover{border-color:var(--text2);color:var(--text2)}
+.start-quiz-btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s;margin-top:12px;position:relative;overflow:hidden}
+.start-quiz-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,185,129,.4)}
+.quiz-already-done{margin-top:12px;text-align:center;font-size:13px;color:#34d399;padding:12px;background:rgba(52,211,153,.08);border-radius:12px;border:1px solid rgba(52,211,153,.2)}
+
+/* QUIZ MODAL */
+#quiz-modal .modal{background:linear-gradient(180deg,#001a0f,#000d08)}
+#quiz-modal .modal::before{background:linear-gradient(90deg,#059669,#10b981,#34d399)}
+.quiz-progress-bar{height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:24px}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,#059669,#10b981);border-radius:99px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.quiz-question-num{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#10b981;margin-bottom:8px;font-weight:500}
+.quiz-question{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;line-height:1.4;margin-bottom:24px;color:#fff}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.quiz-option{padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:14px;text-align:left;color:rgba(255,255,255,.8);transition:all .25s;font-family:'DM Sans',sans-serif}
+.quiz-option:hover:not(.answered){background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.4);color:#fff;transform:translateX(4px)}
+.quiz-option.correct{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.5);color:#34d399;animation:correctPulse .5s ease}
+.quiz-option.wrong{background:rgba(255,45,120,.12);border-color:rgba(255,45,120,.4);color:#ff2d78;animation:wrongShake .4s ease}
+.quiz-option.answered{cursor:default;pointer-events:none}
+.quiz-feedback{text-align:center;font-size:14px;min-height:20px;margin-bottom:16px;font-weight:500;transition:opacity .3s}
+.quiz-next-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s;opacity:0;pointer-events:none}
+.quiz-next-btn.show{opacity:1;pointer-events:all;animation:fadeUp .4s both}
+.quiz-next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,.4)}
+.quiz-score-screen{text-align:center;animation:scoreReveal .6s cubic-bezier(.16,1,.3,1) both}
+.quiz-score-emoji{font-size:64px;margin-bottom:16px;display:block;animation:bounce 1s ease-in-out infinite}
+.quiz-score-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px}
+.quiz-score-sub{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:24px;line-height:1.6}
+.quiz-score-bar-wrap{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:0 auto 24px;max-width:280px}
+.quiz-score-bar{height:100%;border-radius:99px;transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+.quiz-score-nums{font-family:'Syne',sans-serif;font-size:48px;font-weight:900;background:linear-gradient(135deg,#34d399,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.quiz-score-label{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:28px}
+.quiz-close-btn{width:100%;padding:15px;border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s}
+.quiz-close-btn:hover{transform:translateY(-2px)}
+
+/* ADMIN */
+.admin-header{display:flex;align-items:center;gap:12px;padding:40px 0 28px;animation:slideDown .6s both}
+.admin-back-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:all .3s;flex-shrink:0;color:var(--text)}
+.admin-back-btn:hover{background:rgba(255,255,255,.12)}
+.admin-header-text{flex:1}
+.admin-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--text),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.admin-subtitle{font-size:12px;color:var(--text3);margin-top:2px}
+.admin-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--surface);border-radius:14px;padding:4px}
+.admin-tab{flex:1;padding:9px 4px;border-radius:10px;border:none;background:transparent;color:var(--text3);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .3s;white-space:nowrap}
+.admin-tab.active{background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(255,45,120,.2));color:var(--text);border:1px solid rgba(139,92,246,.3)}
+.admin-section{margin-bottom:24px;animation:fadeUp .5s both}
+.admin-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.admin-section-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--pink)}
+.admin-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:20px;margin-bottom:4px}
+.admin-field{margin-bottom:16px}.admin-field:last-child{margin-bottom:0}
+.admin-label{font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;display:block}
+.admin-input{width:100%;padding:12px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .3s;resize:none}
+.admin-input:focus{border-color:rgba(139,92,246,.5)}
+.admin-input::placeholder{color:var(--text3)}
+.admin-blocks-title{font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin:16px 0 10px}
+.admin-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.admin-block-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.block-num{width:22px;height:22px;border-radius:6px;background:rgba(139,92,246,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--purple);flex-shrink:0}
+.block-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;flex:1}
+.block-delete{width:26px;height:26px;border-radius:8px;background:rgba(255,45,120,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:background .2s}
+.block-delete:hover{background:rgba(255,45,120,.25)}
+.add-block-btn{width:100%;padding:11px;border-radius:12px;border:1px dashed rgba(139,92,246,.3);background:transparent;color:rgba(139,92,246,.7);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .3s;margin-bottom:16px}
+.add-block-btn:hover{border-color:rgba(139,92,246,.6);color:var(--purple);background:rgba(139,92,246,.05)}
+.level-actions-row{display:flex;gap:8px;margin-bottom:14px}
+.level-action-btn{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text3);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:5px}
+.level-action-btn:hover{background:rgba(255,255,255,.09);color:var(--text2)}
+.level-action-btn.danger{color:rgba(255,80,80,.5);border-color:rgba(255,80,80,.15)}
+.level-action-btn.danger:hover{background:rgba(255,80,80,.1);color:rgba(255,100,100,.9);border-color:rgba(255,80,80,.3)}
+.add-level-btn{width:100%;padding:18px;border-radius:20px;border:2px dashed rgba(139,92,246,.35);background:rgba(139,92,246,.05);color:rgba(139,92,246,.8);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-bottom:16px;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:10px}
+.add-level-btn:hover{border-color:rgba(139,92,246,.7);background:rgba(139,92,246,.12);color:var(--purple);transform:translateY(-2px)}
+.admin-save-btn{width:100%;padding:16px;border:none;border-radius:16px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;transition:all .3s;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;margin-bottom:12px;letter-spacing:.5px}
+.admin-save-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--neon),var(--pink));opacity:0;transition:opacity .3s}
+.admin-save-btn:hover::before{opacity:1}
+.admin-save-btn:hover{box-shadow:0 10px 30px var(--glow-pink);transform:translateY(-2px)}
+.admin-save-btn span{position:relative;z-index:1}
+.admin-save-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+/* Video URL field in level editor */
+.video-url-hint{font-size:11px;color:var(--text3);margin-top:4px;display:block}
+
+/* QUIZ EDITOR */
+.quiz-editor{margin-top:4px}
+.quiz-q-block{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:14px;padding:14px;margin-bottom:10px}
+.quiz-q-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.quiz-q-num{width:22px;height:22px;border-radius:6px;background:rgba(16,185,129,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#10b981;flex-shrink:0}
+.quiz-q-label{font-size:11px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1px;flex:1}
+.quiz-option-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.quiz-option-correct-btn{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:transparent;cursor:pointer;font-size:14px;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.quiz-option-correct-btn.selected{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.5)}
+.add-q-btn{width:100%;padding:10px;border-radius:12px;border:1px dashed rgba(16,185,129,.3);background:transparent;color:rgba(16,185,129,.7);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .3s;margin-bottom:8px}
+.add-q-btn:hover{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.05)}
+
+/* CREATORS TAB */
+.creator-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:12px;transition:border-color .3s}
+.creator-card:hover{border-color:rgba(139,92,246,.3)}
+.creator-card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.creator-card-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;font-family:'Syne',sans-serif;flex-shrink:0;color:#fff}
+.creator-card-meta{flex:1}
+.creator-card-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.creator-card-levels{font-size:12px;color:var(--text3);margin-top:2px}
+.creator-card-actions{display:flex;gap:8px}
+.creator-edit-btn{padding:7px 14px;border-radius:9px;border:1px solid rgba(139,92,246,.3);background:rgba(139,92,246,.1);color:rgba(200,180,255,.9);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .3s}
+.creator-edit-btn:hover{background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.5)}
+.creator-delete-btn{padding:7px 10px;border-radius:9px;border:1px solid rgba(255,80,80,.15);background:rgba(255,80,80,.07);color:rgba(255,100,100,.6);font-size:14px;cursor:pointer;transition:all .3s}
+.creator-delete-btn:hover{background:rgba(255,80,80,.18);color:rgba(255,100,100,.9)}
+.creator-levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.creator-level-toggle{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 12px;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:8px}
+.creator-level-toggle.on{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.35)}
+.creator-level-toggle-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);flex-shrink:0;transition:background .3s}
+.creator-level-toggle.on .creator-level-toggle-dot{background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.creator-level-toggle-label{font-size:11px;color:var(--text3);line-height:1.3}
+.creator-level-toggle.on .creator-level-toggle-label{color:var(--text)}
+.add-creator-btn{width:100%;padding:18px;border-radius:20px;border:2px dashed rgba(139,92,246,.35);background:rgba(139,92,246,.05);color:rgba(139,92,246,.8);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.add-creator-btn:hover{border-color:rgba(139,92,246,.7);background:rgba(139,92,246,.12);color:var(--purple);transform:translateY(-2px)}
+
+/* DASHBOARD */
+.dashboard-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:16px;text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.dashboard-creator-row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;cursor:pointer;transition:border-color .3s,background .2s}
+.dashboard-creator-row:hover{border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.05)}
+.dashboard-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--neon));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;font-family:'Syne',sans-serif;flex-shrink:0;color:#fff}
+.dashboard-info{flex:1}
+.dashboard-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800}
+.dashboard-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.dashboard-progress-mini{height:4px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:5px}
+.dashboard-progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--neon));border-radius:99px;transition:width .8s}
+.dashboard-percent{font-size:12px;font-weight:700;color:var(--purple);flex-shrink:0;font-family:'Syne',sans-serif}
+/* Notifications */
+.notif-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:rgba(255,45,120,.15);border:1px solid rgba(255,45,120,.3);border-radius:99px;font-size:11px;color:var(--neon);font-weight:600;margin-left:8px;animation:glowPulse 1.2s ease-in-out infinite}
+.notif-row{background:rgba(255,45,120,.06);border:1px solid rgba(255,45,120,.2);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--neon);flex-shrink:0;animation:glowPulse 1s ease-in-out infinite}
+.notif-text{flex:1;font-size:13px;color:var(--text2)}
+.notif-text strong{color:var(--text);font-family:'Syne',sans-serif}
+.notif-score{font-size:12px;color:#10b981;font-weight:600;flex-shrink:0}
+.notif-dismiss{width:22px;height:22px;border-radius:6px;background:transparent;border:none;cursor:pointer;font-size:14px;color:var(--text3);transition:color .2s}
+.notif-dismiss:hover{color:var(--neon)}
+/* Creator detail panel */
+.creator-detail-panel{background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.15);border-radius:14px;padding:14px;margin-top:8px;display:none}
+.creator-detail-panel.open{display:block;animation:fadeUp .3s both}
+.creator-detail-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:500}
+.creator-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.creator-detail-stat{text-align:center;padding:10px 6px;background:var(--surface);border-radius:10px}
+.creator-detail-stat-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;color:var(--purple)}
+.creator-detail-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* CREATOR FORM */
+.form-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(16px);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.form-overlay.open{opacity:1;pointer-events:all}
+.form-modal{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--card-border);border-radius:32px 32px 0 0;padding:28px 24px 48px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .5s cubic-bezier(.16,1,.3,1);position:relative;max-height:90vh;overflow-y:auto}
+.form-modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--neon),var(--pink))}
+.form-overlay.open .form-modal{transform:translateY(0)}
+.form-handle{width:40px;height:4px;background:var(--surface);border-radius:99px;margin:0 auto 24px}
+.form-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:900;margin-bottom:4px;background:linear-gradient(135deg,var(--text),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.form-sub{font-size:13px;color:var(--text3);margin-bottom:24px}
+.form-section-title{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--pink);margin:20px 0 12px}
+.form-submit-btn{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-top:20px;position:relative;overflow:hidden}
+.form-submit-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--neon),var(--pink));opacity:0;transition:opacity .3s}
+.form-submit-btn:hover::before{opacity:1}
+.form-submit-btn:hover{box-shadow:0 8px 25px var(--glow-pink);transform:translateY(-2px)}
+.form-submit-btn span{position:relative;z-index:1}
+.form-submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.form-cancel-btn{width:100%;padding:14px;border:1px solid var(--border);border-radius:14px;background:transparent;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .3s;margin-top:8px}
+.form-cancel-btn:hover{border-color:var(--text2);color:var(--text2)}
+.form-error{font-size:12px;color:var(--neon);margin-top:10px;opacity:0;transition:opacity .3s}
+.form-error.show{opacity:1}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(16px);z-index:600;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.confirm-overlay.open{opacity:1;pointer-events:all}
+.confirm-box{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid rgba(255,80,80,.3);border-radius:24px;padding:32px 24px;width:90%;max-width:340px;text-align:center;animation:popIn .4s cubic-bezier(.16,1,.3,1) both}
+.confirm-emoji{font-size:40px;margin-bottom:14px;display:block}
+.confirm-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:900;color:var(--text);margin-bottom:8px}
+.confirm-sub{font-size:13px;color:var(--text3);margin-bottom:24px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px}
+.confirm-cancel{flex:1;padding:13px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all .3s}
+.confirm-cancel:hover{background:var(--surface);color:var(--text2)}
+.confirm-delete{flex:1;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#e11d48,#ff2d78);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s}
+.confirm-delete:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,45,120,.4)}
+
+/* ADMIN LOGIN */
+#admin-login-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(20px);z-index:500;display:flex;align-items:center;justify-content:center}
+#admin-login-overlay.hidden{display:none}
+.admin-login-box{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid rgba(139,92,246,.4);border-radius:28px;padding:40px 28px;width:90%;max-width:360px;text-align:center;animation:popIn .5s cubic-bezier(.16,1,.3,1) both}
+.admin-login-emoji{font-size:48px;margin-bottom:16px;display:block}
+.admin-login-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--text),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.admin-login-sub{font-size:13px;color:var(--text3);margin-bottom:28px}
+.admin-login-input{width:100%;padding:14px 16px;background:var(--input-bg);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:16px;text-align:center;letter-spacing:4px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .3s;margin-bottom:14px}
+.admin-login-input:focus{border-color:rgba(139,92,246,.6)}
+.admin-login-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .3s}
+.admin-login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px var(--glow-pink)}
+.admin-login-error{font-size:12px;color:var(--neon);margin-top:10px;opacity:0;transition:opacity .3s}
+.admin-login-error.show{opacity:1}
+.admin-login-cancel{margin-top:14px;font-size:12px;color:var(--text3);cursor:pointer;transition:color .3s}
+.admin-login-cancel:hover{color:var(--text2)}
+
+/* TOAST & CONFETTI */
+.confetti-piece{position:fixed;width:8px;height:8px;pointer-events:none;z-index:200;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;padding:12px 24px;border-radius:99px;font-size:13px;font-weight:500;z-index:300;transition:transform .5s cubic-bezier(.16,1,.3,1);white-space:nowrap;box-shadow:0 10px 30px var(--glow-pink)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ============================================================
+   RESPONSIVE DESKTOP — breakpoint 768px+
+   ============================================================ */
+@media (min-width: 768px) {
+
+  /* LOGIN — centrato con card elegante */
+  #login-screen {
+    background: transparent;
+  }
+  .login-form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 420px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 40px 80px rgba(0,0,0,.3);
+  }
+  .login-title { font-size: 36px; }
+  .login-sub { font-size: 15px; margin-bottom: 32px; }
+
+  /* MAIN SCREEN — layout a due colonne */
+  #main-screen .container {
+    max-width: 1100px;
+    padding: 0 40px 60px;
+  }
+  .main-desktop-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  /* Colonna sinistra: sidebar fissa con info creator */
+  .main-sidebar {
+    position: sticky;
+    top: 32px;
+  }
+  /* Colonna destra: lista livelli */
+  .main-content { flex: 1; }
+
+  /* Header più grande su desktop */
+  header { padding: 48px 0 32px; }
+  h1 { font-size: 36px; }
+  .logo-ring { width: 88px; height: 88px; font-size: 40px; }
+
+  /* Card livelli a griglia 2 colonne su desktop */
+  .levels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .level-card { min-height: 200px; }
+  .level-title { font-size: 17px; }
+
+  /* Modal centrato al centro (non dal basso) */
+  .modal-overlay { align-items: center; }
+  .modal {
+    border-radius: 28px;
+    max-width: 600px;
+    max-height: 85vh;
+    transform: scale(.92) translateY(20px);
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-handle { display: none; }
+
+  /* ADMIN — layout a due colonne con sidebar nav */
+  #admin-screen .container {
+    max-width: 1200px;
+    padding: 0 40px 60px;
+  }
+  .admin-desktop-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  /* Sidebar admin verticale */
+  .admin-sidebar-nav {
+    position: sticky;
+    top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  .admin-tabs {
+    flex-direction: column;
+    background: transparent;
+    padding: 0;
+    gap: 6px;
+  }
+  .admin-tab {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+  .admin-tab.active {
+    background: linear-gradient(135deg,rgba(139,92,246,.3),rgba(255,45,120,.2));
+  }
+  /* Dashboard stat su 4 colonne */
+  .dashboard-stat-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* Creator levels grid più larga */
+  .creator-levels-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  /* Form modal centrata */
+  .form-overlay { align-items: center; }
+  .form-modal {
+    border-radius: 28px;
+    max-width: 560px;
+    transform: scale(.92) translateY(20px);
+  }
+  .form-overlay.open .form-modal { transform: scale(1) translateY(0); }
+  .form-handle { display: none; }
+
+  /* Quiz modal centrata */
+  #quiz-modal .modal {
+    border-radius: 28px;
+    max-width: 560px;
+  }
+
+  /* Confirm dialog già centrata — solo dimensioni */
+  .confirm-box { max-width: 400px; padding: 40px 32px; }
+
+  /* Theme toggle posizione desktop */
+  .theme-toggle { top: 24px; right: 24px; width: 48px; height: 48px; font-size: 22px; }
+
+  /* Scrollbar stilizzata su desktop */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139,92,246,.3); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,.6); }
+}
+
+@media (min-width: 1200px) {
+  /* Livelli a 3 colonne su schermi larghi */
+  .levels {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  #main-screen .container { max-width: 1300px; }
+  #admin-screen .container { max-width: 1400px; }
+}
+/* GDPR BANNER */
+.gdpr-banner{position:fixed;bottom:0;left:0;right:0;z-index:400;transform:translateY(100%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.gdpr-banner.show{transform:translateY(0)}
+.gdpr-content{background:linear-gradient(135deg,var(--bg2),var(--bg));border-top:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;backdrop-filter:blur(20px);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.gdpr-icon{font-size:22px;flex-shrink:0}
+.gdpr-text{flex:1;font-size:12px;color:var(--text2);line-height:1.5;min-width:200px}
+.gdpr-text strong{color:var(--text)}
+.gdpr-btns{display:flex;gap:8px;flex-shrink:0}
+.gdpr-reject{padding:8px 16px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .3s}
+.gdpr-reject:hover{color:var(--text2);border-color:var(--text3)}
+.gdpr-accept{padding:8px 20px;border-radius:99px;border:none;background:linear-gradient(135deg,var(--purple),var(--neon));color:#fff;font-size:12px;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer;transition:all .3s}
+.gdpr-accept:hover{box-shadow:0 4px 15px var(--glow-pink);transform:translateY(-1px)}
+@media(min-width:768px){
+  .gdpr-content{padding:16px 40px;flex-wrap:nowrap}
+  .gdpr-text{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+<div class="particles" id="particles"></div>
+<div class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Cambia tema">🌙</div>
+
+<!-- LOADING -->
+<div id="loading-screen"><div class="loading-ring"></div><div class="loading-text">Caricamento...</div></div>
+
+<!-- ROCKET TRANSITION -->
+<div id="rocket-transition">
+  <div class="rocket-overlay" id="rocket-overlay"></div>
+  <div class="smoke-fill" id="smoke-fill"></div>
+  <div class="smoke-container" id="smoke-container"></div>
+  <div class="rocket-wrapper" id="rocket-wrapper">
+    <div class="rocket-circle">🚀</div>
+    <div class="rocket-success-text" id="rocket-success-text"></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="view active">
+  <div class="login-form-card">
+    <div class="login-logo">🚀</div>
+    <div class="login-title">Creator Academy</div>
+    <p class="login-sub">Accedi al tuo percorso TikTok Live</p>
+    <div class="login-form">
+      <div class="login-field"><label class="login-label">Nome utente</label><input class="login-input" id="login-username" type="text" placeholder="Il tuo nome..." autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()"></div>
+      <div class="login-field"><label class="login-label">Password</label><input class="login-input" id="login-password" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doCreatorLogin()"></div>
+      <button class="login-btn" id="login-btn" onclick="doCreatorLogin()"><span>Entra 🚀</span></button>
+      <div class="login-error" id="login-error">Credenziali non trovate. Riprova!</div>
+      <div class="login-admin-hint" onclick="openAdminLoginOverlay()">Accesso manager</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main-screen" class="view">
+  <div class="container">
+    <header><div class="logo-ring">🚀</div><h1>Creator Academy</h1><p class="subtitle">Il tuo percorso verso il successo su TikTok Live</p></header>
+    <div class="creator-bar">
+      <div class="creator-info">
+        <div class="creator-avatar" id="main-avatar"></div>
+        <div><div class="creator-name" id="main-name"></div><div class="creator-role">Creator TikTok Live</div></div>
+      </div>
+      <div class="logout-btn" onclick="doLogout()">Esci</div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-label"><span>Il tuo progresso</span><span id="progress-text"></span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="motivational-banner" id="motivational-banner"></div>
+    <div class="levels" id="levels-container"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen" class="view">
+  <div class="container">
+    <div class="admin-header">
+      <div class="admin-back-btn" onclick="doLogout()">←</div>
+      <div class="admin-header-text"><div class="admin-title">⚙️ Pannello Manager</div><div class="admin-subtitle">Gestisci livelli e creator</div></div>
+    </div>
+    <div class="admin-desktop-layout">
+      <div class="admin-sidebar-nav">
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+          <button class="admin-tab" onclick="switchTab('levels')">📚 Livelli</button>
+          <button class="admin-tab" onclick="switchTab('creators')">👥 Creator</button>
+        </div>
+      </div>
+      <div class="admin-main-content">
+        <div id="admin-tab-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT MODAL -->
+<div class="modal-overlay" id="content-modal" onclick="closeContentModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <span class="modal-emoji" id="modal-emoji"></span>
+    <h2 id="modal-title"></h2>
+    <div class="modal-level-tag" id="modal-tag"></div>
+    <div class="modal-read-time" id="modal-read-time"></div>
+    <div id="modal-video-section"></div>
+    <div class="modal-section"><div class="modal-section-title" id="modal-intro-label"></div><p class="modal-text" id="modal-intro-text"></p></div>
+    <div id="modal-blocks"></div>
+    <div id="modal-quiz-section"></div>
+    <button class="modal-close" onclick="closeContentModal()">← Torna indietro</button>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quiz-modal">
+  <div class="modal" onclick="event.stopPropagation()" style="background:linear-gradient(180deg,#001a0f,#000d08)">
+    <div class="modal-handle"></div>
+    <div id="quiz-content"></div>
+  </div>
+</div>
+
+<!-- CREATOR FORM -->
+<div class="form-overlay" id="creator-form-overlay" onclick="closeCreatorForm()">
+  <div class="form-modal" onclick="event.stopPropagation()">
+    <div class="form-handle"></div>
+    <div class="form-title" id="form-title">Nuovo Creator</div>
+    <div class="form-sub">Inserisci i dati del creator</div>
+    <div class="admin-field"><label class="admin-label">Nome</label><input class="admin-input" id="form-name" type="text" placeholder="Nome creator..."></div>
+    <div class="admin-field"><label class="admin-label">Password</label><input class="admin-input" id="form-password" type="text" placeholder="Password di accesso..."></div>
+    <div class="form-section-title">🔓 Livelli sbloccati</div>
+    <div id="form-levels-grid" class="creator-levels-grid"></div>
+    <div class="form-error" id="form-error"></div>
+    <button class="form-submit-btn" id="form-submit-btn" onclick="submitCreatorForm()"><span id="form-submit-label">Crea creator</span></button>
+    <button class="form-cancel-btn" onclick="closeCreatorForm()">Annulla</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login-overlay" class="hidden">
+  <div class="admin-login-box">
+    <span class="admin-login-emoji">🔐</span>
+    <div class="admin-login-title">Area Manager</div>
+    <p class="admin-login-sub">Inserisci la password per accedere</p>
+    <input type="password" class="admin-login-input" id="admin-pwd" placeholder="••••••" onkeydown="if(event.key==='Enter')checkAdminLogin()">
+    <button class="admin-login-btn" onclick="checkAdminLogin()">Accedi</button>
+    <div class="admin-login-error" id="admin-login-error">Password errata. Riprova!</div>
+    <div class="admin-login-cancel" onclick="closeAdminLoginOverlay()">Annulla</div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <span class="confirm-emoji">⚠️</span>
+    <div class="confirm-title" id="confirm-title">Sei sicuro?</div>
+    <div class="confirm-sub" id="confirm-sub"></div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Annulla</button>
+      <button class="confirm-delete" id="confirm-action-btn">Conferma</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- GDPR BANNER -->
+<div class="gdpr-banner" id="gdpr-banner">
+  <div class="gdpr-content">
+    <span class="gdpr-icon">🍪</span>
+    <div class="gdpr-text">
+      <strong>Questo sito utilizza cookie</strong> per ricordare il tuo accesso e le tue preferenze.
+      Nessun dato viene condiviso con terze parti.
+      <a href="/privacy" target="_blank" style="color:var(--purple);text-decoration:underline">Leggi la Privacy Policy</a>
+    </div>
+    <div class="gdpr-btns">
+      <button class="gdpr-reject" onclick="rejectGdpr()">Rifiuta</button>
+      <button class="gdpr-accept" onclick="acceptGdpr()">Accetta</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG & CONSTANTS
+// ============================================================
+const SUPABASE_URL = 'https://ixuvhajevnydrwzdjcpg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4dXZoYWpldm55ZHJ3emRqY3BnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE5NDM4MDMsImV4cCI6MjA4NzUxOTgwM30.jnovKLqoeTneCp4pPbugn4zCiv_QYsAyQoyzkCabBSU';
+const ADMIN_PASSWORD = 'manager2024';
+const H = {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+
+const MOTIVATIONAL = [
+  '🎯 Ogni livello completato ti avvicina al successo su TikTok Live!',
+  '🔥 I creator più forti si formano prima degli altri. Stai facendo la cosa giusta.',
+  '💡 La conoscenza è il tuo vantaggio competitivo. Continua così!',
+  '🚀 Chi studia il metodo, ottiene i risultati. Vai avanti!',
+  '⚡ La formazione di oggi è il risultato di domani.',
+];
+
+// ============================================================
+// COOKIE HELPERS
+// ============================================================
+function setCookie(name, value, days){
+  const d = new Date();
+  if(days) d.setTime(d.getTime() + days*24*60*60*1000);
+  const expires = days ? `expires=${d.toUTCString()};` : '';
+  document.cookie = `${name}=${encodeURIComponent(value)};${expires}path=/;SameSite=Lax`;
+}
+function getCookie(name){
+  const key = name + '=';
+  const parts = document.cookie.split(';');
+  for(let p of parts){
+    let c = p.trim();
+    if(c.startsWith(key)) return decodeURIComponent(c.substring(key.length));
+  }
+  return null;
+}
+function deleteCookie(name){
+  document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;SameSite=Lax`;
+}
+
+// SESSION: salva/carica il creator loggato tramite cookie di sessione
+function saveSession(creatorId){
+  // Sessione senza scadenza — dura finché non clicca Esci
+  setCookie('ca_session', creatorId, null);
+}
+function clearSession(){
+  deleteCookie('ca_session');
+}
+function getSavedSession(){
+  return getCookie('ca_session');
+}
+
+// GDPR: controlla se l'utente ha già dato il consenso
+function hasGdprConsent(){
+  return getCookie('ca_gdpr') === '1';
+}
+function setGdprConsent(){
+  setCookie('ca_gdpr', '1', 365); // ricorda per 1 anno
+}
+
+// ============================================================
+// GDPR BANNER
+// ============================================================
+function showGdprBanner(){
+  document.getElementById('gdpr-banner').classList.add('show');
+}
+function acceptGdpr(){
+  setGdprConsent();
+  document.getElementById('gdpr-banner').classList.remove('show');
+}
+function rejectGdpr(){
+  // Senza consenso non salviamo la sessione, ma lasciamo usare il sito
+  deleteCookie('ca_session');
+  document.getElementById('gdpr-banner').classList.remove('show');
+}
+
+// ============================================================
+// CRYPTO & API HELPERS
+// ============================================================
+async function sha256(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function sbGet(t,p=''){const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}${p}`,{headers:H});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbPost(t,b){const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}`,{method:'POST',headers:H,body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+async function sbPatch(t,f,b){const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${f}`,{method:'PATCH',headers:H,body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json();}
+// DELETE usa headers separati senza "Prefer: return=representation" che causa conflitto su Supabase
+async function sbDelete(t,f){
+  const deleteHeaders={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/${t}?${f}`,{method:'DELETE',headers:deleteHeaders});
+  if(!r.ok){const err=await r.text();throw new Error(err);}
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let levels=[], creators=[], notifications=[];
+let currentCreator=null, currentTab='dashboard';
+let editingCreatorId=null, pendingConfirmFn=null;
+let quizState={levelId:null,questions:[],current:0,score:0,answered:false};
+let pollingInterval=null;
+let levelOpenTime=null, currentOpenLevelId=null;
+let currentTheme=localStorage.getItem('ca_theme')||'dark';
+
+// ============================================================
+// PARTICLES
+// ============================================================
+const pc=document.getElementById('particles');
+const pcols=['#ff2d78','#8b5cf6','#ec4899','#c084fc','#f0abfc'];
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');p.className='particle';
+  p.style.cssText=`left:${Math.random()*100}%;background:${pcols[Math.floor(Math.random()*pcols.length)]};animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s`;
+  pc.appendChild(p);
+}
+
+// ============================================================
+// SOUNDS
+// ============================================================
+const AC=window.AudioContext||window.webkitAudioContext;
+let audioCtx=null;
+function getAC(){if(!audioCtx){try{audioCtx=new AC();}catch(e){}}return audioCtx;}
+function playTone(freq,type,dur,vol=0.3,delay=0){
+  const ac=getAC();if(!ac)return;
+  setTimeout(()=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);
+    g.gain.setValueAtTime(vol,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+    o.start(ac.currentTime);o.stop(ac.currentTime+dur);
+  },delay);
+}
+function soundSuccess(){playTone(523,'sine',.12,.25);playTone(659,'sine',.12,.25,100);playTone(784,'sine',.2,.25,200);}
+function soundError(){playTone(220,'sawtooth',.15,.2);playTone(180,'sawtooth',.2,.2,120);}
+function soundUnlock(){playTone(440,'sine',.1,.2);playTone(554,'sine',.1,.2,80);playTone(659,'sine',.1,.2,160);playTone(880,'sine',.25,.25,240);}
+function soundCorrect(){playTone(660,'sine',.15,.25);playTone(880,'sine',.2,.2,100);}
+function soundWrong(){playTone(200,'square',.15,.2);playTone(160,'square',.2,.15,100);}
+function soundQuizComplete(){[440,494,554,659,784].forEach((f,i)=>playTone(f,'sine',.15,.2,i*80));}
+function soundClick(){playTone(800,'sine',.06,.1);}
+function soundTheme(){playTone(440,'sine',.08,.12);playTone(550,'sine',.1,.1,60);}
+
+// ============================================================
+// THEME
+// ============================================================
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  document.getElementById('theme-toggle').textContent=theme==='dark'?'🌙':'☀️';
+  localStorage.setItem('ca_theme',theme);
+  currentTheme=theme;
+}
+function toggleTheme(){soundTheme();applyTheme(currentTheme==='dark'?'light':'dark');}
+applyTheme(currentTheme);
+
+// ============================================================
+// READ TIME
+// ============================================================
+function calcReadTime(level){
+  let words=0;
+  if(level.intro_text)words+=level.intro_text.split(/\s+/).length;
+  (level.blocks||[]).forEach(b=>{if(b.text)words+=b.text.split(/\s+/).length;});
+  const mins=Math.max(1,Math.round(words/200));
+  return mins===1?'~1 min di lettura':`~${mins} min di lettura`;
+}
+
+// ============================================================
+// VIDEO URL PARSING — YouTube & Vimeo → embed URL
+// ============================================================
+function parseVideoUrl(url){
+  if(!url||!url.trim())return null;
+  url=url.trim();
+  // YouTube: various formats
+  let m=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m)return`https://www.youtube.com/embed/${m[1]}?rel=0&modestbranding=1`;
+  // Vimeo
+  m=url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if(m)return`https://player.vimeo.com/video/${m[1]}?title=0&byline=0`;
+  return null;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function init(){
+  // Mostra banner GDPR se non ancora accettato
+  if(!hasGdprConsent()) showGdprBanner();
+
+  try{
+    [levels,creators,notifications]=await Promise.all([
+      sbGet('levels','?order=position.asc'),
+      sbGet('creators','?order=created_at.asc'),
+      sbGet('quiz_notifications','?read=eq.false&order=completed_at.desc')
+    ]);
+  }catch(e){showToast('❌ Errore connessione al database');}
+
+  document.getElementById('loading-screen').style.display='none';
+
+  // Prova a ripristinare sessione dal cookie
+  const savedId = getSavedSession();
+  if(savedId){
+    const found = creators.find(c => c.id === savedId);
+    if(found){
+      currentCreator = found;
+      showView('main-screen');
+      renderMainScreen();
+      startPolling();
+      return;
+    }else{
+      // Cookie non valido (creator eliminato) — pulisce
+      clearSession();
+    }
+  }
+
+  showView('login-screen');
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+async function doCreatorLogin(){
+  const name=document.getElementById('login-username').value.trim();
+  const pwd=document.getElementById('login-password').value;
+  const btn=document.getElementById('login-btn');
+  if(!name||!pwd)return;
+  btn.disabled=true;btn.querySelector('span').textContent='🔍 Verifica...';
+  try{
+    const hash=await sha256(pwd);
+    // Try hashed first, then plaintext for backwards compatibility
+    let results=await sbGet('creators',`?name=ilike.${encodeURIComponent(name)}&password=eq.${encodeURIComponent(hash)}`);
+    if(results.length===0){
+      results=await sbGet('creators',`?name=ilike.${encodeURIComponent(name)}&password=eq.${encodeURIComponent(pwd)}`);
+    }
+    if(results.length>0){
+      currentCreator=results[0];
+      // Salva sessione nel cookie solo se ha dato consenso GDPR
+      if(hasGdprConsent()) saveSession(currentCreator.id);
+      document.getElementById('login-error').classList.remove('show');
+      soundSuccess();
+      await playRocketLaunch(currentCreator.name);
+    }else{
+      document.getElementById('login-error').classList.add('show');
+      document.getElementById('login-password').value='';
+      soundError();
+      const form=document.querySelector('.login-form');
+      form.style.animation='shake .4s ease';
+      setTimeout(()=>form.style.animation='',500);
+    }
+  }catch(e){showToast('❌ Errore di connessione');}
+  btn.disabled=false;btn.querySelector('span').textContent='Entra 🚀';
+}
+
+// ============================================================
+// ROCKET LAUNCH TRANSITION
+// ============================================================
+function playRocketLaunch(creatorName){
+  return new Promise(resolve=>{
+    const transition=document.getElementById('rocket-transition');
+    const overlay=document.getElementById('rocket-overlay');
+    const wrapper=document.getElementById('rocket-wrapper');
+    const successText=document.getElementById('rocket-success-text');
+    const smokeContainer=document.getElementById('smoke-container');
+    const smokeFill=document.getElementById('smoke-fill');
+    const loginScreen=document.getElementById('login-screen');
+    transition.classList.add('active');
+    overlay.classList.remove('show');wrapper.classList.remove('launch');
+    smokeFill.classList.remove('explode');successText.classList.remove('show');
+    smokeContainer.innerHTML='';
+    successText.textContent=`Benvenuto, ${creatorName}! 🎉`;
+    requestAnimationFrame(()=>{overlay.classList.add('show');loginScreen.classList.add('fading');});
+    setTimeout(()=>successText.classList.add('show'),300);
+    setTimeout(()=>startSmokePuffs(smokeContainer),500);
+    setTimeout(()=>wrapper.classList.add('launch'),900);
+    setTimeout(()=>smokeFill.classList.add('explode'),1400);
+    setTimeout(()=>{
+      loginScreen.style.display='none';loginScreen.classList.remove('fading','active');
+      document.body.style.overflow='hidden';window.scrollTo(0,0);
+      showView('main-screen');renderMainScreen();
+    },1600);
+    setTimeout(()=>{
+      transition.classList.remove('active');overlay.classList.remove('show');
+      wrapper.classList.remove('launch');smokeFill.classList.remove('explode');
+      successText.classList.remove('show');smokeContainer.innerHTML='';
+      document.body.style.overflow='';window.scrollTo(0,0);
+      resolve();launchConfetti();startPolling();
+    },2100);
+  });
+}
+function startSmokePuffs(c){
+  [{size:60,x:-10,delay:0,dur:600},{size:80,x:15,delay:60,dur:700},{size:50,x:-25,delay:120,dur:550},{size:90,x:5,delay:180,dur:750},{size:70,x:-15,delay:240,dur:650},{size:100,x:20,delay:300,dur:800},{size:60,x:-5,delay:360,dur:600},{size:85,x:10,delay:420,dur:720},{size:55,x:-30,delay:480,dur:580},{size:110,x:0,delay:540,dur:850}].forEach(p=>{
+    setTimeout(()=>{const puff=document.createElement('div');puff.className='smoke-puff';puff.style.cssText=`width:${p.size}px;height:${p.size}px;left:${p.x}px;top:0;animation-duration:${p.dur}ms`;c.appendChild(puff);setTimeout(()=>puff.remove(),p.dur+100);},p.delay);
+  });
+}
+
+// ============================================================
+// LOGOUT
+// ============================================================
+function doLogout(){
+  // Cancella sessione cookie
+  clearSession();
+  // Save time tracking if level was open
+  if(currentOpenLevelId&&levelOpenTime) saveTimeTracking(currentOpenLevelId);
+  currentCreator=null;stopPolling();currentOpenLevelId=null;levelOpenTime=null;
+  const ls=document.getElementById('login-screen');ls.style.display='';
+  document.getElementById('login-username').value='';
+  document.getElementById('login-password').value='';
+  document.getElementById('login-error').classList.remove('show');
+  showView('login-screen');
+}
+
+// ============================================================
+// TIME TRACKING
+// ============================================================
+async function saveTimeTracking(levelId){
+  if(!currentCreator||currentCreator.isAdmin||!levelOpenTime)return;
+  const elapsed=Math.round((Date.now()-levelOpenTime)/1000); // seconds
+  if(elapsed<5)return; // ignore accidental opens
+  try{
+    const existing=await sbGet('level_tracking',`?creator_id=eq.${currentCreator.id}&level_id=eq.${levelId}`);
+    if(existing.length>0){
+      const newTotal=existing[0].total_seconds+elapsed;
+      const newOpens=existing[0].open_count+1;
+      await sbPatch('level_tracking',`creator_id=eq.${currentCreator.id}&level_id=eq.${levelId}`,{total_seconds:newTotal,open_count:newOpens,last_opened:new Date().toISOString()});
+    }else{
+      await sbPost('level_tracking',{id:`${currentCreator.id}_${levelId}`,creator_id:currentCreator.id,level_id:levelId,total_seconds:elapsed,open_count:1,last_opened:new Date().toISOString()});
+    }
+  }catch(e){/* silently fail — tracking is non-critical */}
+}
+
+// ============================================================
+// POLLING — checks for new unlocked levels every 30s
+// ============================================================
+function startPolling(){
+  stopPolling();
+  pollingInterval=setInterval(async()=>{
+    if(!currentCreator||currentCreator.isAdmin)return;
+    try{
+      const r=await sbGet('creators','?id=eq.'+currentCreator.id);
+      if(!r.length)return;
+      const updated=r[0];
+      const oldU=JSON.stringify((currentCreator.unlocked_levels||[]).slice().sort());
+      const newU=JSON.stringify((updated.unlocked_levels||[]).slice().sort());
+      if(oldU!==newU){
+        currentCreator=updated;renderMainScreen();
+        soundUnlock();showToast('🔓 Nuovo livello sbloccato!');launchConfetti();
+      }else{currentCreator=updated;}
+    }catch(e){/* silent — network errors shouldn't interrupt UX */}
+  },30000);
+}
+function stopPolling(){if(pollingInterval){clearInterval(pollingInterval);pollingInterval=null;}}
+
+// ============================================================
+// MAIN SCREEN
+// ============================================================
+function renderMainScreen(){
+  const c=currentCreator;
+  document.getElementById('main-avatar').textContent=c.name.charAt(0).toUpperCase();
+  document.getElementById('main-name').textContent=c.name;
+  const unlockedIds=c.unlocked_levels||[];
+  const completedIds=c.completed_levels||[];
+  const quizDoneIds=c.quiz_completed||[];
+  const unlockedCount=levels.filter(l=>unlockedIds.includes(l.id)).length;
+  const completedCount=completedIds.length;
+
+  document.getElementById('progress-text').textContent=`${unlockedCount} / ${levels.length} livelli sbloccati`;
+  document.getElementById('progress-fill').style.width=`${levels.length?(unlockedCount/levels.length)*100:0}%`;
+
+  // Motivational banner
+  const banner=document.getElementById('motivational-banner');
+  const msg=MOTIVATIONAL[Math.floor(Math.random()*MOTIVATIONAL.length)];
+  banner.innerHTML=msg;
+
+  // Render level cards with staggered animation
+  document.getElementById('levels-container').innerHTML=levels.map((level,idx)=>{
+    const isUnlocked=unlockedIds.includes(level.id);
+    const isCompleted=completedIds.includes(level.id);
+    const quizDone=quizDoneIds.includes(level.id);
+    const hasVideo=!!(level.video_url&&level.video_url.trim()&&parseVideoUrl(level.video_url));
+    const readTime=`<div class="read-time">⏱ ${calcReadTime(level)}</div>`;
+    const videoBadge=hasVideo?`<div class="has-video-badge">▶ Video</div>`:'';
+
+    if(isUnlocked){
+      const badgeLabel=isCompleted?`${level.badge} • Completato`:`${level.badge} • Disponibile`;
+      const rightIcon=isCompleted?`<div class="check-icon">✓</div>`:`<div class="arrow-icon">→</div>`;
+      const quizBadge=quizDone?`<div class="quiz-done-badge">✅ Quiz superato</div>`:'';
+      const btn=!isCompleted
+        ?`<button class="unlock-btn" onclick="event.stopPropagation();soundClick();openContentModal('${level.id}')"><span>📖 Inizia a studiare</span></button>`:'';
+      return `<div class="level-card unlocked entering" style="animation-delay:${idx*0.08}s" onclick="soundClick();openContentModal('${level.id}')">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="level-icon">${level.emoji}</div>
+            <div class="level-meta"><div class="level-badge">${badgeLabel}</div><div class="level-title">${level.title}</div></div>
+            ${rightIcon}
+          </div>
+          <div class="level-description">${level.description}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${readTime}${videoBadge}</div>
+          ${quizBadge}${btn}
+        </div>
+      </div>`;
+    }else{
+      return `<div class="level-card locked entering" style="animation-delay:${idx*0.08}s">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="level-icon" style="opacity:.4">${level.emoji}</div>
+            <div class="level-meta"><div class="level-badge">${level.badge} • Bloccato</div><div class="level-title">${level.title}</div></div>
+            <div class="lock-icon">🔒</div>
+          </div>
+          <div class="locked-msg">🔒 Il tuo manager sbloccherà questo livello per te</div>
+        </div>
+      </div>`;
+    }
+  }).join('');
+}
+
+// ============================================================
+// CONTENT MODAL
+// ============================================================
+function openContentModal(id){
+  const level=levels.find(l=>l.id===id);if(!level)return;
+
+  // Start time tracking
+  if(currentOpenLevelId&&currentOpenLevelId!==id) saveTimeTracking(currentOpenLevelId);
+  currentOpenLevelId=id;levelOpenTime=Date.now();
+
+  document.getElementById('modal-emoji').textContent=level.emoji;
+  document.getElementById('modal-title').textContent=level.title;
+  const isCompleted=(currentCreator?.completed_levels||[]).includes(id);
+  const quizDone=(currentCreator?.quiz_completed||[]).includes(id);
+  document.getElementById('modal-tag').textContent=`${level.badge} • ${isCompleted?'Completato':'In corso'}`;
+  document.getElementById('modal-read-time').textContent='⏱ '+calcReadTime(level);
+
+  // VIDEO SECTION
+  const embedUrl=parseVideoUrl(level.video_url||'');
+  document.getElementById('modal-video-section').innerHTML=embedUrl
+    ?`<div class="video-section-label">▶ Video del livello</div>
+      <div class="video-container"><iframe src="${embedUrl}" allowfullscreen allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"></iframe></div>`
+    :'';
+
+  document.getElementById('modal-intro-label').textContent=level.intro_label||'Introduzione';
+  document.getElementById('modal-intro-text').textContent=level.intro_text||'';
+  document.getElementById('modal-blocks').innerHTML=(level.blocks||[]).map(b=>`
+    <div class="info-card">
+      <div class="info-card-title">${b.title}</div>
+      <div class="info-card-text">${b.text}</div>
+    </div>`).join('');
+
+  // QUIZ SECTION
+  const quiz=level.quiz||[];
+  let quizHtml='';
+  if(quiz.length>0){
+    quizHtml=quizDone
+      ?`<div class="quiz-already-done">✅ Hai già superato il quiz di questo livello!</div>`
+      :`<button class="start-quiz-btn" onclick="startQuiz('${level.id}')">🧠 Fai il Quiz per completare il livello →</button>`;
+  }
+  document.getElementById('modal-quiz-section').innerHTML=quizHtml;
+  document.getElementById('content-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeContentModal(){
+  // Save time tracking
+  if(currentOpenLevelId&&levelOpenTime){
+    saveTimeTracking(currentOpenLevelId);
+    levelOpenTime=null;
+  }
+  document.getElementById('content-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function startQuiz(levelId){
+  const level=levels.find(l=>l.id===levelId);
+  if(!level||!level.quiz||!level.quiz.length)return;
+  closeContentModal();
+  quizState={levelId,questions:level.quiz,current:0,score:0,answered:false};
+  renderQuizQuestion();
+  document.getElementById('quiz-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeQuizModal(){
+  document.getElementById('quiz-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function renderQuizQuestion(){
+  const {questions,current}=quizState;
+  if(current>=questions.length){renderQuizScore();return;}
+  const q=questions[current];
+  const pct=Math.round((current/questions.length)*100);
+  document.getElementById('quiz-content').innerHTML=`
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-question-num">Domanda ${current+1} di ${questions.length}</div>
+    <div class="quiz-question">${q.question}</div>
+    <div class="quiz-options" id="quiz-options">
+      ${q.options.map((opt,i)=>`<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuizQuestion()">
+      ${current===questions.length-1?'Vedi risultato 🏆':'Prossima domanda →'}
+    </button>`;
+  quizState.answered=false;
+}
+function answerQuiz(idx){
+  if(quizState.answered)return;
+  quizState.answered=true;
+  const q=quizState.questions[quizState.current];
+  const opts=document.querySelectorAll('.quiz-option');
+  opts.forEach(o=>o.classList.add('answered'));
+  if(idx===q.correct){
+    opts[idx].classList.add('correct');
+    document.getElementById('quiz-feedback').textContent='✅ Corretto!';
+    document.getElementById('quiz-feedback').style.color='#34d399';
+    quizState.score++;soundCorrect();
+  }else{
+    opts[idx].classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    document.getElementById('quiz-feedback').textContent='❌ Risposta sbagliata';
+    document.getElementById('quiz-feedback').style.color='#ff2d78';
+    soundWrong();
+  }
+  document.getElementById('quiz-next-btn').classList.add('show');
+}
+function nextQuizQuestion(){quizState.current++;renderQuizQuestion();}
+async function renderQuizScore(){
+  const {score,questions,levelId}=quizState;
+  const total=questions.length;
+  const pct=Math.round((score/total)*100);
+  const passed=pct>=60;
+  const emoji=pct===100?'🏆':pct>=80?'🎉':pct>=60?'😊':'😅';
+  const color=passed?'linear-gradient(90deg,#059669,#34d399)':'linear-gradient(90deg,#dc2626,#ff2d78)';
+  const msg=passed?'Ottimo! Il tuo manager riceverà una notifica e potrà sbloccarti il prossimo livello.':'Devi rispondere correttamente ad almeno il 60% delle domande. Riprova quando vuoi!';
+  document.getElementById('quiz-content').innerHTML=`
+    <div class="quiz-score-screen">
+      <span class="quiz-score-emoji">${emoji}</span>
+      <div class="quiz-score-nums">${score}/${total}</div>
+      <div class="quiz-score-label">${pct}% di risposte corrette</div>
+      <div class="quiz-score-bar-wrap"><div class="quiz-score-bar" id="score-bar" style="width:0%;background:${color}"></div></div>
+      <div class="quiz-score-title" style="color:${passed?'#34d399':'#ff2d78'}">${passed?'Quiz Superato! 🎉':'Peccato...'}</div>
+      <p class="quiz-score-sub">${msg}</p>
+      <button class="quiz-close-btn" style="background:${passed?'linear-gradient(135deg,#059669,#10b981)':'linear-gradient(135deg,var(--purple),var(--neon))'}" onclick="closeQuizModal()">${passed?'Chiudi':'Riprova più tardi'}</button>
+    </div>`;
+  setTimeout(()=>{const b=document.getElementById('score-bar');if(b)b.style.width=pct+'%';},100);
+  soundQuizComplete();
+  if(passed)launchConfetti();
+  if(passed){
+    try{
+      if(!currentCreator.quiz_completed)currentCreator.quiz_completed=[];
+      if(!currentCreator.quiz_completed.includes(levelId)){
+        currentCreator.quiz_completed.push(levelId);
+        await sbPatch('creators',`id=eq.${currentCreator.id}`,{quiz_completed:currentCreator.quiz_completed});
+      }
+      const level=levels.find(l=>l.id===levelId);
+      await sbPost('quiz_notifications',{
+        id:'n'+Date.now(),creator_id:currentCreator.id,level_id:levelId,
+        creator_name:currentCreator.name,level_title:level?.title||levelId,
+        score,total,read:false
+      });
+      renderMainScreen();
+    }catch(e){console.error('Quiz save error:',e);}
+  }
+}
+
+// ============================================================
+// ADMIN LOGIN
+// ============================================================
+function openAdminLoginOverlay(){
+  document.getElementById('admin-login-overlay').classList.remove('hidden');
+  document.getElementById('admin-pwd').value='';
+  document.getElementById('admin-login-error').classList.remove('show');
+  setTimeout(()=>document.getElementById('admin-pwd').focus(),300);
+}
+function closeAdminLoginOverlay(){document.getElementById('admin-login-overlay').classList.add('hidden');}
+async function checkAdminLogin(){
+  if(document.getElementById('admin-pwd').value===ADMIN_PASSWORD){
+    closeAdminLoginOverlay();currentCreator={isAdmin:true};
+    showView('admin-screen');currentTab='dashboard';
+    try{notifications=await sbGet('quiz_notifications','?read=eq.false&order=completed_at.desc');}catch(e){}
+    renderAdminTab();
+  }else{
+    document.getElementById('admin-login-error').classList.add('show');
+    document.getElementById('admin-pwd').value='';
+  }
+}
+
+// ============================================================
+// ADMIN TABS
+// ============================================================
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.admin-tab').forEach((t,i)=>{
+    t.classList.toggle('active',(i===0&&tab==='dashboard')||(i===1&&tab==='levels')||(i===2&&tab==='creators'));
+  });
+  renderAdminTab();
+}
+function renderAdminTab(){
+  if(currentTab==='dashboard')renderDashboardTab();
+  else if(currentTab==='levels')renderLevelsTab();
+  else renderCreatorsTab();
+}
+
+// ============================================================
+// DASHBOARD TAB
+// ============================================================
+function renderDashboardTab(){
+  const totalLevels=levels.length;
+  const totalUnlocked=creators.reduce((a,c)=>a+(c.unlocked_levels||[]).length,0);
+  const totalCompleted=creators.reduce((a,c)=>a+(c.completed_levels||[]).length,0);
+  const totalQuiz=creators.reduce((a,c)=>a+(c.quiz_completed||[]).length,0);
+
+  const notifHtml=notifications.length>0?`
+    <div class="admin-blocks-title" style="color:var(--neon);margin-bottom:10px">
+      🔔 Notifiche quiz <span class="notif-badge">${notifications.length}</span>
+    </div>
+    ${notifications.map(n=>`
+      <div class="notif-row">
+        <div class="notif-dot"></div>
+        <div class="notif-text"><strong>${escHtml(n.creator_name)}</strong> — quiz di <strong>${escHtml(n.level_title)}</strong></div>
+        <div class="notif-score">${n.score}/${n.total}</div>
+        <button class="notif-dismiss" onclick="dismissNotif('${n.id}')" title="Archivia">✕</button>
+      </div>`).join('')}
+    <div style="margin-bottom:20px"></div>`:
+    `<div style="font-size:13px;color:var(--text3);margin-bottom:20px;padding:12px;background:var(--surface);border-radius:12px;text-align:center">Nessuna notifica in attesa ✅</div>`;
+
+  const creatorsHtml=creators.map(c=>{
+    const unl=(c.unlocked_levels||[]).length;
+    const comp=(c.completed_levels||[]).length;
+    const quiz=(c.quiz_completed||[]).length;
+    const pct=totalLevels>0?Math.round((unl/totalLevels)*100):0;
+    return `<div class="dashboard-creator-row" onclick="toggleCreatorDetail('${c.id}')">
+      <div class="dashboard-avatar">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="dashboard-info">
+        <div class="dashboard-name">${escHtml(c.name)}</div>
+        <div class="dashboard-sub">${unl} sbloccati • ${comp} completati • ${quiz} quiz</div>
+        <div class="dashboard-progress-mini"><div class="dashboard-progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="dashboard-percent">${pct}%</div>
+    </div>
+    <div class="creator-detail-panel" id="detail-${c.id}">
+      <div class="creator-detail-grid">
+        <div class="creator-detail-stat"><div class="creator-detail-stat-num">${unl}</div><div class="creator-detail-stat-label">Sbloccati</div></div>
+        <div class="creator-detail-stat"><div class="creator-detail-stat-num">${comp}</div><div class="creator-detail-stat-label">Completati</div></div>
+        <div class="creator-detail-stat"><div class="creator-detail-stat-num">${quiz}</div><div class="creator-detail-stat-label">Quiz ok</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('admin-tab-content').innerHTML=`
+    <div class="dashboard-stat-row">
+      <div class="stat-card"><div class="stat-num">${creators.length}</div><div class="stat-label">Creator</div></div>
+      <div class="stat-card"><div class="stat-num">${totalLevels}</div><div class="stat-label">Livelli</div></div>
+      <div class="stat-card"><div class="stat-num">${totalUnlocked}</div><div class="stat-label">Sbloccati</div></div>
+      <div class="stat-card"><div class="stat-num">${totalQuiz}</div><div class="stat-label">Quiz ok</div></div>
+    </div>
+    ${notifHtml}
+    <div class="admin-blocks-title" style="margin-bottom:10px">👥 Progressi creator <span style="font-size:11px;color:var(--text3)">(tocca per dettagli)</span></div>
+    ${creatorsHtml}`;
+}
+
+function toggleCreatorDetail(creatorId){
+  const panel=document.getElementById(`detail-${creatorId}`);
+  if(panel)panel.classList.toggle('open');
+}
+
+async function dismissNotif(id){
+  try{
+    await sbPatch('quiz_notifications',`id=eq.${id}`,{read:true});
+    notifications=notifications.filter(n=>n.id!==id);
+    renderDashboardTab();showToast('✅ Notifica archiviata');
+  }catch(e){showToast('❌ Errore');}
+}
+
+// ============================================================
+// LEVELS TAB
+// ============================================================
+function renderLevelsTab(){
+  const html=levels.map((level,li)=>`
+    <div class="admin-section">
+      <div class="admin-section-header"><div class="admin-section-label">${level.emoji} ${level.badge}</div></div>
+      <div class="level-actions-row">
+        <button class="level-action-btn" onclick="moveLevel(${li},-1)" ${li===0?'disabled style="opacity:.2;cursor:default"':''}>↑ Su</button>
+        <button class="level-action-btn" onclick="moveLevel(${li},1)" ${li===levels.length-1?'disabled style="opacity:.2;cursor:default"':''}>↓ Giù</button>
+        <button class="level-action-btn danger" onclick="askDelete('Elimina livello?','Stai per eliminare <strong>${escHtml(level.title)}</strong>. Questa azione non può essere annullata.',()=>deleteLevel('${level.id}',${li}))">🗑️ Elimina</button>
+      </div>
+      <div class="admin-card">
+        <div class="admin-field"><label class="admin-label">Emoji</label><input class="admin-input" type="text" value="${level.emoji}" onchange="levels[${li}].emoji=this.value" style="max-width:80px"></div>
+        <div class="admin-field"><label class="admin-label">Titolo</label><input class="admin-input" type="text" value="${escHtml(level.title)}" onchange="levels[${li}].title=this.value"></div>
+        <div class="admin-field"><label class="admin-label">Descrizione breve</label><textarea class="admin-input" rows="2" onchange="levels[${li}].description=this.value">${escHtml(level.description)}</textarea></div>
+        <div class="admin-field"><label class="admin-label">Tag (separati da virgola)</label><input class="admin-input" type="text" value="${(level.tags||[]).join(', ')}" onchange="levels[${li}].tags=this.value.split(',').map(t=>t.trim()).filter(t=>t)"></div>
+        <div class="admin-blocks-title">🎬 Video del livello</div>
+        <div class="admin-field">
+          <label class="admin-label">Link YouTube / Vimeo</label>
+          <input class="admin-input" type="text" value="${escHtml(level.video_url||'')}" placeholder="https://youtube.com/watch?v=..." onchange="levels[${li}].video_url=this.value">
+          <span class="video-url-hint">Incolla il link normale di YouTube o Vimeo — viene convertito automaticamente in player</span>
+        </div>
+        <div class="admin-blocks-title">📌 Introduzione</div>
+        <div class="admin-field"><label class="admin-label">Titolo intro</label><input class="admin-input" type="text" value="${escHtml(level.intro_label||'')}" onchange="levels[${li}].intro_label=this.value"></div>
+        <div class="admin-field"><label class="admin-label">Testo intro</label><textarea class="admin-input" rows="3" onchange="levels[${li}].intro_text=this.value">${escHtml(level.intro_text||'')}</textarea></div>
+        <div class="admin-blocks-title">📦 Blocchi informativi</div>
+        <div id="blocks-${li}">${(level.blocks||[]).map((b,bi)=>renderBlockEditor(li,bi,b)).join('')}</div>
+        <button class="add-block-btn" onclick="addBlock(${li})">+ Aggiungi blocco</button>
+        <div class="admin-blocks-title" style="color:#10b981">🧠 Quiz del livello</div>
+        <div class="quiz-editor" id="quiz-editor-${li}">${(level.quiz||[]).map((q,qi)=>renderQuizEditor(li,qi,q)).join('')}</div>
+        <button class="add-q-btn" onclick="addQuizQuestion(${li})">+ Aggiungi domanda al quiz</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('admin-tab-content').innerHTML=html+`
+    <button class="add-level-btn" onclick="addNewLevel()"><span style="font-size:20px">＋</span> Aggiungi nuovo livello</button>
+    <button class="admin-save-btn" id="save-levels-btn" onclick="saveLevels()"><span>💾 Salva tutti i livelli</span></button>`;
+}
+
+function renderBlockEditor(li,bi,block){
+  return `<div class="admin-block">
+    <div class="admin-block-header"><div class="block-num">${bi+1}</div><div class="block-label">Blocco ${bi+1}</div><button class="block-delete" onclick="deleteBlock(${li},${bi})">🗑️</button></div>
+    <div class="admin-field"><label class="admin-label">Titolo</label><input class="admin-input" type="text" value="${escHtml(block.title)}" onchange="levels[${li}].blocks[${bi}].title=this.value"></div>
+    <div class="admin-field"><label class="admin-label">Testo</label><textarea class="admin-input" rows="3" onchange="levels[${li}].blocks[${bi}].text=this.value">${escHtml(block.text)}</textarea></div>
+  </div>`;
+}
+
+function renderQuizEditor(li,qi,q){
+  return `<div class="quiz-q-block" id="quiz-q-${li}-${qi}">
+    <div class="quiz-q-header"><div class="quiz-q-num">${qi+1}</div><div class="quiz-q-label">Domanda ${qi+1}</div><button class="block-delete" onclick="deleteQuizQuestion(${li},${qi})" style="background:rgba(255,45,120,.1)">🗑️</button></div>
+    <div class="admin-field"><label class="admin-label">Domanda</label><input class="admin-input" type="text" value="${escHtml(q.question||'')}" placeholder="Scrivi la domanda..." onchange="levels[${li}].quiz[${qi}].question=this.value"></div>
+    <div class="admin-label" style="margin-bottom:8px">Risposte (✓ = risposta corretta)</div>
+    ${(q.options||['','','']).map((opt,oi)=>`
+      <div class="quiz-option-row">
+        <button class="quiz-option-correct-btn ${q.correct===oi?'selected':''}" onclick="setCorrectAnswer(${li},${qi},${oi},this)">✓</button>
+        <input class="admin-input" type="text" value="${escHtml(opt)}" placeholder="Opzione ${oi+1}..." onchange="levels[${li}].quiz[${qi}].options[${oi}]=this.value" style="margin-bottom:0">
+      </div>`).join('')}
+  </div>`;
+}
+
+function setCorrectAnswer(li,qi,oi,btn){
+  levels[li].quiz[qi].correct=oi;
+  document.querySelectorAll(`#quiz-q-${li}-${qi} .quiz-option-correct-btn`).forEach((b,i)=>b.classList.toggle('selected',i===oi));
+}
+function addQuizQuestion(li){
+  if(!levels[li].quiz)levels[li].quiz=[];
+  levels[li].quiz.push({question:'',options:['','',''],correct:0});
+  const qi=levels[li].quiz.length-1;
+  const d=document.createElement('div');d.innerHTML=renderQuizEditor(li,qi,levels[li].quiz[qi]);
+  document.getElementById(`quiz-editor-${li}`).appendChild(d.firstElementChild);
+  showToast('🧠 Domanda aggiunta!');
+}
+function deleteQuizQuestion(li,qi){
+  levels[li].quiz.splice(qi,1);
+  document.getElementById(`quiz-editor-${li}`).innerHTML=(levels[li].quiz||[]).map((q,i)=>renderQuizEditor(li,i,q)).join('');
+  showToast('🗑️ Domanda eliminata');
+}
+function addBlock(li){
+  levels[li].blocks=[...(levels[li].blocks||[]),{title:'✨ Nuovo blocco',text:'Inserisci il contenuto qui...'}];
+  document.getElementById(`blocks-${li}`).innerHTML=levels[li].blocks.map((b,i)=>renderBlockEditor(li,i,b)).join('');
+  showToast('✅ Blocco aggiunto!');
+}
+function deleteBlock(li,bi){
+  if((levels[li].blocks||[]).length<=1){showToast('⚠️ Almeno un blocco richiesto!');return;}
+  levels[li].blocks.splice(bi,1);
+  document.getElementById(`blocks-${li}`).innerHTML=levels[li].blocks.map((b,i)=>renderBlockEditor(li,i,b)).join('');
+  showToast('🗑️ Blocco eliminato');
+}
+function addNewLevel(){
+  const n=levels.length+1;
+  levels.push({id:'l'+Date.now(),position:n-1,emoji:'⭐',title:`Livello ${n} — Nuovo`,badge:`Livello ${n}`,description:'Descrizione del nuovo livello.',tags:['Argomento 1'],intro_label:'Introduzione',intro_text:'Testo introduttivo.',blocks:[{title:'📌 Primo blocco',text:'Inserisci qui il contenuto.'}],quiz:[],video_url:''});
+  renderLevelsTab();
+  setTimeout(()=>{const s=document.querySelectorAll('.admin-section');if(s.length)s[s.length-1].scrollIntoView({behavior:'smooth',block:'start'});},100);
+  showToast('✨ Livello aggiunto — ricordati di salvare!');
+}
+function moveLevel(li,dir){
+  const ni=li+dir;if(ni<0||ni>=levels.length)return;
+  [levels[li],levels[ni]]=[levels[ni],levels[li]];
+  levels.forEach((l,i)=>{l.position=i;l.badge=`Livello ${i+1}`;});
+  renderLevelsTab();
+}
+async function deleteLevel(levelId,li){
+  try{
+    await sbDelete('levels',`id=eq.${levelId}`);
+    levels.splice(li,1);
+    levels.forEach((l,i)=>{l.position=i;l.badge=`Livello ${i+1}`;});
+    renderLevelsTab();showToast('🗑️ Livello eliminato');
+  }catch(e){showToast('❌ Errore eliminazione livello');}
+}
+async function saveLevels(){
+  const btn=document.getElementById('save-levels-btn');
+  btn.disabled=true;btn.querySelector('span').textContent='Salvataggio...';
+  try{
+    for(let i=0;i<levels.length;i++){
+      const l=levels[i];
+      const exists=await sbGet('levels',`?id=eq.${l.id}`);
+      const payload={id:l.id,position:i,emoji:l.emoji,title:l.title,badge:l.badge,description:l.description,tags:l.tags,intro_label:l.intro_label,intro_text:l.intro_text,blocks:l.blocks,quiz:l.quiz||[],video_url:l.video_url||''};
+      if(exists.length>0){await sbPatch('levels',`id=eq.${l.id}`,payload);}
+      else{await sbPost('levels',payload);}
+    }
+    showToast('💾 Livelli salvati!');launchConfetti();
+  }catch(e){showToast('❌ Errore salvataggio: '+e.message);}
+  btn.disabled=false;btn.querySelector('span').textContent='💾 Salva tutti i livelli';
+}
+
+// ============================================================
+// CREATORS TAB
+// ============================================================
+function renderCreatorsTab(){
+  const html=creators.map(c=>{
+    const unlockedCount=(c.unlocked_levels||[]).length;
+    // FIX: Use data attribute for id to avoid quote/escaping issues in onclick
+    return `<div class="creator-card" data-creator-id="${c.id}">
+      <div class="creator-card-header">
+        <div class="creator-card-avatar">${c.name.charAt(0).toUpperCase()}</div>
+        <div class="creator-card-meta">
+          <div class="creator-card-name">${escHtml(c.name)}</div>
+          <div class="creator-card-levels">${unlockedCount} / ${levels.length} livelli • pwd: ${escHtml(c.password_plain||'—')}</div>
+        </div>
+        <div class="creator-card-actions">
+          <button class="creator-edit-btn" onclick="openCreatorForm(this.closest('[data-creator-id]').dataset.creatorId)">✏️</button>
+          <button class="creator-delete-btn" onclick="confirmDeleteCreator(this.closest('[data-creator-id]').dataset.creatorId)">🗑️</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Livelli sbloccati</div>
+      <div class="creator-levels-grid">
+        ${levels.map(level=>{
+          const isOn=(c.unlocked_levels||[]).includes(level.id);
+          return `<div class="creator-level-toggle ${isOn?'on':''}" data-creator-id="${c.id}" data-level-id="${level.id}" onclick="toggleCreatorLevel(this)">
+            <div class="creator-level-toggle-dot" style="background:${isOn?'var(--neon)':'rgba(255,255,255,.15)'}"></div>
+            <div class="creator-level-toggle-label">${level.emoji} ${level.badge}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('admin-tab-content').innerHTML=html+`
+    <button class="add-creator-btn" onclick="openCreatorForm(null)"><span style="font-size:20px">＋</span> Aggiungi creator</button>
+    <button class="admin-save-btn" id="save-creators-btn" onclick="saveCreators()"><span>💾 Salva creator</span></button>`;
+}
+
+// FIX: toggleCreatorLevel now uses element's dataset instead of string params
+function toggleCreatorLevel(el){
+  const creatorId=el.dataset.creatorId;
+  const levelId=el.dataset.levelId;
+  const creator=creators.find(c=>c.id===creatorId);if(!creator)return;
+  const idx=(creator.unlocked_levels||[]).indexOf(levelId);
+  if(idx===-1){creator.unlocked_levels=[...(creator.unlocked_levels||[]),levelId];el.classList.add('on');}
+  else{creator.unlocked_levels.splice(idx,1);creator.completed_levels=(creator.completed_levels||[]).filter(id=>id!==levelId);el.classList.remove('on');}
+  el.querySelector('.creator-level-toggle-dot').style.background=el.classList.contains('on')?'var(--neon)':'rgba(255,255,255,.15)';
+  el.closest('.creator-card').querySelector('.creator-card-levels').textContent=`${creator.unlocked_levels.length} / ${levels.length} livelli • pwd: ${creator.password_plain||'—'}`;
+}
+
+async function saveCreators(){
+  const btn=document.getElementById('save-creators-btn');
+  btn.disabled=true;btn.querySelector('span').textContent='Salvataggio...';
+  try{
+    for(const c of creators){
+      await sbPatch('creators',`id=eq.${c.id}`,{
+        unlocked_levels:c.unlocked_levels,completed_levels:c.completed_levels,
+        password:c.password,password_plain:c.password_plain||'',name:c.name
+      });
+    }
+    showToast('💾 Creator salvati!');launchConfetti();
+  }catch(e){showToast('❌ Errore: '+e.message);}
+  btn.disabled=false;btn.querySelector('span').textContent='💾 Salva creator';
+}
+
+// FIX: confirmDeleteCreator uses creatorId directly from dataset — no string interpolation issue
+function confirmDeleteCreator(creatorId){
+  const creator=creators.find(c=>c.id===creatorId);
+  if(!creator)return;
+  askDelete(
+    'Elimina creator?',
+    `Stai per eliminare <strong>${escHtml(creator.name)}</strong>. Tutti i suoi progressi verranno persi.`,
+    ()=>deleteCreator(creatorId)
+  );
+}
+
+async function deleteCreator(creatorId){
+  try{
+    await sbDelete('creators',`id=eq.${creatorId}`);
+    creators=creators.filter(c=>c.id!==creatorId);
+    renderCreatorsTab();
+    showToast('🗑️ Creator eliminato');
+  }catch(e){
+    console.error('deleteCreator error:',e);
+    showToast('❌ '+e.message);
+  }
+}
+
+function openCreatorForm(creatorId){
+  editingCreatorId=creatorId;
+  const creator=creatorId?creators.find(c=>c.id===creatorId):null;
+  document.getElementById('form-title').textContent=creator?'Modifica Creator':'Nuovo Creator';
+  document.getElementById('form-submit-label').textContent=creator?'Salva modifiche':'Crea creator';
+  document.getElementById('form-name').value=creator?creator.name:'';
+  document.getElementById('form-password').value=creator?(creator.password_plain||''):'';
+  document.getElementById('form-error').classList.remove('show');
+  const unlockedIds=creator?(creator.unlocked_levels||[]):[];
+  document.getElementById('form-levels-grid').innerHTML=levels.map(level=>{
+    const isOn=unlockedIds.includes(level.id);
+    return `<div class="creator-level-toggle ${isOn?'on':''}" onclick="this.classList.toggle('on');this.querySelector('.creator-level-toggle-dot').style.background=this.classList.contains('on')?'var(--neon)':'rgba(255,255,255,.15)'" data-level-id="${level.id}">
+      <div class="creator-level-toggle-dot" style="background:${isOn?'var(--neon)':'rgba(255,255,255,.15)'}"></div>
+      <div class="creator-level-toggle-label">${level.emoji} ${level.badge}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('creator-form-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('form-name').focus(),400);
+}
+function closeCreatorForm(){
+  document.getElementById('creator-form-overlay').classList.remove('open');
+  document.body.style.overflow='';editingCreatorId=null;
+}
+async function submitCreatorForm(){
+  const name=document.getElementById('form-name').value.trim();
+  const password=document.getElementById('form-password').value.trim();
+  const errEl=document.getElementById('form-error');
+  if(!name||!password){errEl.textContent='Inserisci nome e password!';errEl.classList.add('show');return;}
+  errEl.classList.remove('show');
+  const selectedLevels=[...document.querySelectorAll('#form-levels-grid .creator-level-toggle.on')].map(el=>el.dataset.levelId);
+  const btn=document.getElementById('form-submit-btn');btn.disabled=true;
+  try{
+    const pwdHash=await sha256(password);
+    if(editingCreatorId){
+      await sbPatch('creators',`id=eq.${editingCreatorId}`,{name,password:pwdHash,password_plain:password,unlocked_levels:selectedLevels});
+      const idx=creators.findIndex(c=>c.id===editingCreatorId);
+      if(idx>-1)creators[idx]={...creators[idx],name,password:pwdHash,password_plain:password,unlocked_levels:selectedLevels};
+      showToast('✅ Creator aggiornato!');
+    }else{
+      if(creators.find(c=>c.name.toLowerCase()===name.toLowerCase())){
+        errEl.textContent='Esiste già un creator con questo nome!';errEl.classList.add('show');btn.disabled=false;return;
+      }
+      const newC={id:'c'+Date.now(),name,password:pwdHash,password_plain:password,unlocked_levels:selectedLevels,completed_levels:[],quiz_completed:[]};
+      await sbPost('creators',newC);creators.push(newC);showToast('🎉 Creator creato!');
+    }
+    closeCreatorForm();renderCreatorsTab();
+  }catch(e){errEl.textContent='Errore: '+e.message;errEl.classList.add('show');}
+  btn.disabled=false;
+}
+
+// ============================================================
+// CONFIRM DIALOG
+// ============================================================
+function askDelete(title,sub,fn){
+  pendingConfirmFn=fn;
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-sub').innerHTML=sub;
+  // FIX: salva fn in variabile locale PRIMA di chiamare closeConfirm()
+  // perché closeConfirm() azzera pendingConfirmFn = null
+  document.getElementById('confirm-action-btn').onclick=()=>{
+    const execFn=pendingConfirmFn;
+    closeConfirm();
+    execFn&&execFn();
+  };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');pendingConfirmFn=null;}
+
+// ============================================================
+// UTILS
+// ============================================================
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function launchConfetti(){
+  const cols=['#ff2d78','#8b5cf6','#ec4899','#fbbf24','#34d399','#60a5fa'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.5}s;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
+  }
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
